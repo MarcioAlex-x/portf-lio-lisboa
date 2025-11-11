@@ -1,3 +1,12 @@
+const dataFormatada = (arg) =>{
+    const data = new Date()
+    arg = data.toLocaleDateString('pt-BR',{
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    })
+    return arg
+}
 
 const fetchApi = async () =>{
     const response = await fetch('https://api.github.com/users/MarcioAlex-x')
@@ -23,4 +32,37 @@ const fetchApi = async () =>{
     anc2.setAttribute('href', data.blog)
 }
 
+const fetchRepos = async () =>{
+    try {
+        const response = await fetch('https://api.github.com/users/MarcioAlex-x/repos')
+        const data = await response.json()
+        
+        console.log(data)
+        const repos = document.querySelector('.repos')
+        
+        let lista = ''
+        
+        data.forEach((repo)=>{
+            lista += `
+            <div class="col-4">
+                <h2>${repo.name}</h2>
+                <p>${repo.allow_forking === true ? 'Repositório permite fork' : 'Repositório não permite fork'}</p>
+                <p>URL para clone: ${repo.clone_url}</p>
+                <p>Criado em: ${dataFormatada(repo.created_at)}</p>
+                <p>Ultima atualização ${repo.updated_at}</p>
+                <p>Descrição: ${repo.description === null ? 'Não informada' : repo.visibility}</p>
+                <p>Linguagem: ${repo.language}</p>
+                <p>Vizibilidade: ${repo.visibility === 'public' ? 'Pública' : 'Privada'}</p>
+            </div>
+            `
+        })
+        
+        repos.innerHTML = lista
+        
+    } catch (err) {
+        console.error(err)
+    }
+}
+
 fetchApi()
+fetchRepos()
